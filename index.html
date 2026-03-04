@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLASH</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Syne+Mono&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   TOKENS
+══════════════════════════════════════════ */
+:root{
+  --ink:#0c0e1a;
+  --ink2:#12152a;
+  --card:rgba(18,21,42,0.72);
+  --edge:rgba(255,255,255,0.07);
+  --txt:#f0f2ff;
+  --muted:rgba(240,242,255,0.38);
+  --a:#ff3e6c;   /* hot pink */
+  --b:#3ecfff;   /* electric blue */
+  --c:#ffe94a;   /* neon yellow */
+  --g:#2bff9e;   /* mint */
+  --tr:.32s cubic-bezier(.4,0,.2,1);
+}
+[data-theme=light]{
+  --ink:#eef1ff; --ink2:#dde3f8;
+  --card:rgba(255,255,255,0.65);
+  --edge:rgba(0,0,60,0.07);
+  --txt:#0c0e1a; --muted:rgba(12,14,26,0.4);
+}
+
+/* ══════════════════════════════════════════
+   BASE
+══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{
+  font-family:'Syne',sans-serif;
+  background:var(--ink);
+  color:var(--txt);
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;
+  overflow-x:hidden;
+  transition:background .4s,color .4s;
+  position:relative;
+}
+
+/* ══════════════════════════════════════════
+   BACKGROUND — layered art
+══════════════════════════════════════════ */
+.bg{
+  position:fixed;inset:0;z-index:0;
+  overflow:hidden;pointer-events:none;
+}
+
+/* deep gradient mesh */
+.bg-mesh{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 15% 20%, rgba(62,207,255,.13) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 50% at 85% 75%, rgba(255,62,108,.11) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(43,255,158,.07) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 75% 10%, rgba(255,233,74,.09) 0%, transparent 50%),
+    linear-gradient(160deg, #070917 0%, #0e1228 40%, #0c1020 100%);
+}
+[data-theme=light] .bg-mesh{
+  background:
+    radial-gradient(ellipse 80% 60% at 15% 20%, rgba(62,207,255,.1) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 50% at 85% 75%, rgba(255,62,108,.08) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(43,255,158,.06) 0%, transparent 60%),
+    linear-gradient(160deg, #c8d4f4 0%, #dce6ff 50%, #cdd9f9 100%);
+}
+
+/* floating blobs */
+.blob{
+  position:absolute;border-radius:50%;
+  filter:blur(80px);mix-blend-mode:screen;
+  animation:drift linear infinite;
+}
+.blob1{width:420px;height:420px;background:rgba(62,207,255,.14);top:-80px;left:-100px;animation-duration:28s;}
+.blob2{width:360px;height:360px;background:rgba(255,62,108,.12);bottom:-60px;right:-80px;animation-duration:35s;animation-delay:-12s;}
+.blob3{width:280px;height:280px;background:rgba(255,233,74,.1);top:45%;left:60%;animation-duration:22s;animation-delay:-7s;}
+.blob4{width:200px;height:200px;background:rgba(43,255,158,.1);top:20%;right:12%;animation-duration:19s;animation-delay:-3s;}
+@keyframes drift{
+  0%{transform:translate(0,0) scale(1);}
+  25%{transform:translate(30px,-40px) scale(1.06);}
+  50%{transform:translate(-20px,30px) scale(.95);}
+  75%{transform:translate(40px,20px) scale(1.04);}
+  100%{transform:translate(0,0) scale(1);}
+}
+
+/* dot matrix grid */
+.bg-dots{
+  position:absolute;inset:0;
+  background-image:radial-gradient(circle, rgba(255,255,255,.055) 1px, transparent 1px);
+  background-size:32px 32px;
+}
+[data-theme=light] .bg-dots{
+  background-image:radial-gradient(circle, rgba(0,0,60,.06) 1px, transparent 1px);
+}
+
+/* diagonal stripe texture */
+.bg-stripes{
+  position:absolute;inset:0;
+  background-image:repeating-linear-gradient(
+    -45deg,
+    transparent 0px,
+    transparent 20px,
+    rgba(255,255,255,.012) 20px,
+    rgba(255,255,255,.012) 21px
+  );
+}
+
+/* floating emoji particles in background */
+.bg-emoji{
+  position:absolute;
+  font-size:1.4rem;
+  opacity:.06;
+  animation:floatE linear infinite;
+  user-select:none;
+}
+@keyframes floatE{
+  0%{transform:translateY(110vh) rotate(0deg);}
+  100%{transform:translateY(-20vh) rotate(360deg);}
+}
+
+/* noise grain overlay */
+.bg-noise{
+  position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.028'/%3E%3C/svg%3E");
+  opacity:.7;
+}
+
+/* top + bottom vignette */
+.bg-vignette{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 100% 50% at 50% 0%, rgba(0,0,0,.35) 0%, transparent 60%),
+    radial-gradient(ellipse 100% 50% at 50% 100%, rgba(0,0,0,.4) 0%, transparent 60%);
+}
+[data-theme=light] .bg-vignette{opacity:.3;}
+
+/* ══════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════ */
+.wrap{
+  position:relative;z-index:10;
+  width:100%;max-width:820px;
+  padding:18px 16px 48px;
+  display:flex;flex-direction:column;align-items:center;
+  gap:16px;
+}
+
+/* ══════════════════════════════════════════
+   GLASS CARD MIXIN
+══════════════════════════════════════════ */
+.glass{
+  background:var(--card);
+  border:1px solid var(--edge);
+  backdrop-filter:blur(22px) saturate(1.5);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);
+}
+
+/* ══════════════════════════════════════════
+   HEADER
+══════════════════════════════════════════ */
+header{
+  width:100%;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:13px 22px;
+  border-radius:22px;
+}
+.logo-wrap{display:flex;align-items:center;gap:10px;}
+.logo{
+  font-family:'Syne Mono',monospace;
+  font-size:1.5rem;
+  letter-spacing:.18em;
+  background:linear-gradient(100deg, var(--b) 0%, var(--a) 45%, var(--c) 90%, var(--b) 120%);
+  background-size:300% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:shimmer 4s linear infinite;
+}
+.logo-emojis{font-size:1.1rem;letter-spacing:.05em;}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:300%}}
+
+.hbtns{display:flex;gap:8px;}
+.ibtn{
+  width:38px;height:38px;border-radius:11px;
+  border:1px solid var(--edge);
+  background:rgba(255,255,255,.06);
+  color:var(--txt);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;transition:all var(--tr);outline:none;
+}
+.ibtn:hover{background:rgba(255,255,255,.12);transform:scale(1.1);border-color:var(--b);}
+.ibtn:active{transform:scale(.93);}
+
+/* ══════════════════════════════════════════
+   SCOREBOARD
+══════════════════════════════════════════ */
+.scores{
+  width:100%;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  gap:10px;align-items:center;
+}
+.scard{
+  border-radius:20px;
+  padding:20px 22px;
+  position:relative;overflow:hidden;
+  transition:box-shadow .4s;
+}
+.scard::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:3px;
+  border-radius:20px 20px 0 0;
+}
+.scard.sp::before{background:linear-gradient(90deg, transparent 0%, var(--b) 50%, transparent 100%);}
+.scard.sb::before{background:linear-gradient(90deg, transparent 0%, var(--a) 50%, transparent 100%);}
+.scard.sb{text-align:right;}
+.scard-label{font-size:.58rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);}
+.scard-name{font-size:.82rem;font-weight:800;margin:.2rem 0 .1rem;}
+.scard-num{
+  font-family:'Syne Mono',monospace;
+  font-size:3rem;line-height:1;font-weight:400;
+  transition:color .3s;
+}
+.sp .scard-num{color:var(--b);}
+.sb .scard-num{color:var(--a);}
+.scard-sub{font-size:.65rem;color:var(--muted);margin-top:2px;}
+.scard.sp.winning{box-shadow:0 0 32px rgba(62,207,255,.22);}
+.scard.sb.winning{box-shadow:0 0 32px rgba(255,62,108,.22);}
+
+.vs-mid{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  font-family:'Syne Mono',monospace;
+}
+.vs-mid span:first-child{font-size:1.1rem;color:var(--muted);letter-spacing:.12em;}
+.vs-mid .rnum{font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+
+/* ══════════════════════════════════════════
+   ARENA
+══════════════════════════════════════════ */
+.arena{
+  width:100%;
+  border-radius:26px;
+  padding:28px 20px 22px;
+  position:relative;overflow:hidden;
+  min-height:270px;
+  display:flex;flex-direction:column;align-items:center;gap:18px;
+}
+.arena::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 50% at 50% -10%, rgba(62,207,255,.06) 0%, transparent 70%);
+  pointer-events:none;
+}
+
+.astage{
+  width:100%;
+  display:grid;
+  grid-template-columns:1fr 90px 1fr;
+  gap:8px;align-items:center;
+}
+
+/* ── side ── */
+.aside{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.aside-lbl{font-size:.58rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+
+/* ── emoji display ── */
+.emo-stage{
+  width:128px;height:128px;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.emo-ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:2px solid transparent;
+  transition:all .45s;
+}
+.emo-ring.glow-b{border-color:var(--b);box-shadow:0 0 28px var(--b),inset 0 0 18px rgba(62,207,255,.08);}
+.emo-ring.glow-a{border-color:var(--a);box-shadow:0 0 28px var(--a),inset 0 0 18px rgba(255,62,108,.08);}
+.emo-ring.glow-c{border-color:var(--c);box-shadow:0 0 28px var(--c),inset 0 0 18px rgba(255,233,74,.08);}
+
+.emo-main{
+  font-size:4rem;
+  line-height:1;
+  user-select:none;
+  display:block;
+  filter:drop-shadow(0 4px 18px rgba(0,0,0,.5));
+  transition:filter .3s;
+}
+
+/* animations for player hand */
+@keyframes shakeHand{
+  0%,100%{transform:translateY(0) rotate(-3deg);}
+  30%{transform:translateY(-16px) rotate(-6deg);}
+  70%{transform:translateY(16px) rotate(0deg);}
+}
+.shake{animation:shakeHand .38s ease-in-out infinite;}
+
+@keyframes handReveal{
+  0%{transform:scale(.05) rotate(-20deg);opacity:0;filter:blur(8px);}
+  55%{transform:scale(1.18) rotate(3deg);opacity:1;filter:blur(0);}
+  78%{transform:scale(.95) rotate(-1deg);}
+  100%{transform:scale(1) rotate(0);}
+}
+.reveal{animation:handReveal .6s cubic-bezier(.34,1.56,.64,1) forwards;}
+
+/* bot thinking: each emoji pops in/out */
+.bot-cycling .emo-main{
+  animation:cyclePop .2s ease-in-out;
+}
+@keyframes cyclePop{
+  0%{transform:scale(.6);opacity:.4;}
+  50%{transform:scale(1.3);opacity:1;}
+  100%{transform:scale(1);opacity:1;}
+}
+
+/* ── center ── */
+.acenter{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.avs-txt{font-family:'Syne Mono',monospace;font-size:1.3rem;color:rgba(255,255,255,.1);letter-spacing:.1em;}
+.think-display{display:none;}
+
+/* ══════════════════════════════════════════
+   BOT THINKING OVERLAY — fullscreen centered
+══════════════════════════════════════════ */
+#think-overlay{
+  position:fixed;
+  inset:0;
+  z-index:500;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:20px;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .3s ease;
+}
+#think-overlay.visible{
+  opacity:1;
+}
+
+/* blurred backdrop */
+#think-overlay::before{
+  content:'';
+  position:absolute;inset:0;
+  background:rgba(7,9,23,.72);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  z-index:-1;
+}
+
+.think-title{
+  font-family:'Syne Mono',monospace;
+  font-size:.7rem;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:rgba(240,242,255,.4);
+  animation:fadePulse 1.4s ease-in-out infinite;
+}
+@keyframes fadePulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* the 3 emoji row */
+.think-row{
+  display:flex;
+  align-items:center;
+  gap:28px;
+}
+
+.think-emoji{
+  font-size:4.5rem;
+  line-height:1;
+  display:block;
+  transform:scale(1);
+  opacity:.35;
+  filter:drop-shadow(0 0 0px transparent);
+  transition:
+    transform .18s cubic-bezier(.34,1.56,.64,1),
+    opacity .18s ease,
+    filter .18s ease;
+  will-change:transform,opacity;
+}
+
+/* active (big) state — toggled via JS */
+.think-emoji.active{
+  transform:scale(1.55);
+  opacity:1;
+  filter:drop-shadow(0 0 22px rgba(255,255,255,.55));
+}
+
+/* subtle idle breathing for inactive */
+@keyframes breathe{
+  0%,100%{transform:scale(1);}
+  50%{transform:scale(1.06);}
+}
+.think-emoji:not(.active){
+  animation:breathe 1.6s ease-in-out infinite;
+}
+.think-emoji:nth-child(2):not(.active){animation-delay:.25s;}
+.think-emoji:nth-child(3):not(.active){animation-delay:.5s;}
+
+/* progress bar */
+.think-bar-wrap{
+  width:180px;height:3px;
+  background:rgba(255,255,255,.1);
+  border-radius:99px;
+  overflow:hidden;
+}
+.think-bar{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--b),var(--a));
+  border-radius:99px;
+  transition:width .06s linear;
+}
+
+/* ── result strip ── */
+.rstrip{
+  width:100%;
+  padding:14px 20px;
+  border-radius:14px;
+  font-weight:800;
+  font-size:1rem;
+  letter-spacing:.06em;
+  text-align:center;
+  opacity:0;
+  transform:translateY(8px) scale(.96);
+  transition:all .42s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;
+}
+.rstrip.show{opacity:1;transform:none;pointer-events:auto;}
+.rstrip.win{background:rgba(43,255,158,.08);border:1px solid rgba(43,255,158,.3);color:var(--g);box-shadow:0 0 24px rgba(43,255,158,.12);}
+.rstrip.lose{background:rgba(255,62,108,.08);border:1px solid rgba(255,62,108,.3);color:var(--a);box-shadow:0 0 24px rgba(255,62,108,.12);}
+.rstrip.draw{background:rgba(255,233,74,.08);border:1px solid rgba(255,233,74,.3);color:var(--c);box-shadow:0 0 24px rgba(255,233,74,.12);}
+
+
+
+/* ══════════════════════════════════════════
+   CHOICE BUTTONS
+══════════════════════════════════════════ */
+.choices{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.choices-hint{font-size:.6rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);}
+.crow{display:flex;gap:12px;justify-content:center;}
+
+.cbtn{
+  width:112px;height:120px;
+  border-radius:22px;
+  border:1.5px solid var(--edge);
+  background:var(--card);
+  cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  transition:all var(--tr);
+  position:relative;overflow:hidden;
+  outline:none;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  -webkit-tap-highlight-color:transparent;
+}
+/* inner glow on hover */
+.cbtn::before{
+  content:'';position:absolute;inset:0;
+  opacity:0;transition:opacity var(--tr);border-radius:inherit;
+}
+.cbtn.rock::before{background:radial-gradient(circle at 50% 70%, rgba(255,62,108,.2) 0%, transparent 65%);}
+.cbtn.paper::before{background:radial-gradient(circle at 50% 70%, rgba(62,207,255,.2) 0%, transparent 65%);}
+.cbtn.scissors::before{background:radial-gradient(circle at 50% 70%, rgba(255,233,74,.18) 0%, transparent 65%);}
+.cbtn:hover::before{opacity:1;}
+
+/* hover lift */
+.cbtn:hover{transform:translateY(-8px) scale(1.06);}
+.cbtn.rock:hover{border-color:var(--a);box-shadow:0 14px 30px rgba(255,62,108,.3),0 0 0 1px rgba(255,62,108,.2);}
+.cbtn.paper:hover{border-color:var(--b);box-shadow:0 14px 30px rgba(62,207,255,.28),0 0 0 1px rgba(62,207,255,.2);}
+.cbtn.scissors:hover{border-color:var(--c);box-shadow:0 14px 30px rgba(255,233,74,.26),0 0 0 1px rgba(255,233,74,.18);}
+
+.cbtn:active{transform:translateY(0) scale(.97);}
+.cbtn:disabled{opacity:.28;cursor:not-allowed;transform:none!important;box-shadow:none!important;filter:grayscale(.5);}
+
+/* active/selected flash */
+@keyframes btnPick{0%{transform:scale(1)}25%{transform:scale(.9) translateY(4px)}60%{transform:scale(1.08) translateY(-6px)}100%{transform:scale(1) translateY(0)}}
+.cbtn.picked{animation:btnPick .42s cubic-bezier(.34,1.56,.64,1);}
+
+.cbtn-emo{font-size:2.8rem;line-height:1;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4));}
+.cbtn-txt{font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:color var(--tr);}
+.cbtn:hover .cbtn-txt{color:var(--txt);}
+
+/* ══════════════════════════════════════════
+   RESTART
+══════════════════════════════════════════ */
+.rbtn{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 32px;border-radius:14px;
+  border:1.5px solid var(--edge);
+  background:var(--card);color:var(--txt);
+  font-family:'Syne',sans-serif;
+  font-size:.88rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  cursor:pointer;transition:all var(--tr);outline:none;
+  backdrop-filter:blur(14px);
+}
+.rbtn:hover{
+  border-color:var(--a);
+  box-shadow:0 0 22px rgba(255,62,108,.25);
+  color:var(--a);transform:translateY(-2px);
+}
+.rbtn:active{transform:translateY(0);}
+
+/* ══════════════════════════════════════════
+   HISTORY
+══════════════════════════════════════════ */
+.hist{
+  width:100%;border-radius:20px;
+  padding:16px 18px;
+}
+.hist-title{font-size:.58rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.hlist{display:flex;flex-wrap:wrap;gap:7px;}
+.hpill{
+  padding:5px 13px;border-radius:50px;
+  font-size:.65rem;font-weight:800;letter-spacing:.07em;
+  border:1px solid transparent;
+  animation:ppop .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes ppop{from{transform:scale(0) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.hpill.win{background:rgba(43,255,158,.1);border-color:rgba(43,255,158,.28);color:var(--g);}
+.hpill.lose{background:rgba(255,62,108,.1);border-color:rgba(255,62,108,.28);color:var(--a);}
+.hpill.draw{background:rgba(255,233,74,.1);border-color:rgba(255,233,74,.28);color:var(--c);}
+
+/* ══════════════════════════════════════════
+   SCORE NUMBER FLASH
+══════════════════════════════════════════ */
+@keyframes numPop{0%{transform:scale(1)}30%{transform:scale(1.32)}65%{transform:scale(.94)}100%{transform:scale(1)}}
+.scard-num.pop{animation:numPop .44s cubic-bezier(.34,1.56,.64,1);}
+
+/* ══════════════════════════════════════════
+   BIG OVERLAY
+══════════════════════════════════════════ */
+#big-ov{
+  position:fixed;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  z-index:300;pointer-events:none;
+  opacity:0;transition:opacity .5s;
+}
+#big-ov.show{opacity:1;pointer-events:auto;}
+.big-txt{
+  font-family:'Syne Mono',monospace;
+  font-size:clamp(2.4rem,9vw,6rem);
+  letter-spacing:.08em;
+  text-align:center;line-height:1.2;
+  animation:bigBlast .58s cubic-bezier(.34,1.56,.64,1) forwards;
+  padding:20px 40px;
+  border-radius:24px;
+  backdrop-filter:blur(10px);
+}
+@keyframes bigBlast{0%{transform:scale(.1) rotate(-12deg);opacity:0;filter:blur(14px);}60%{transform:scale(1.07) rotate(1deg);opacity:1;filter:blur(0);}80%{transform:scale(.97);}100%{transform:scale(1);}}
+.big-txt.win{color:var(--c);text-shadow:0 0 40px var(--c),0 0 80px rgba(255,233,74,.4);background:rgba(0,0,0,.35);border:1px solid rgba(255,233,74,.25);}
+.big-txt.lose{color:var(--a);text-shadow:0 0 40px var(--a),0 0 80px rgba(255,62,108,.4);background:rgba(0,0,0,.35);border:1px solid rgba(255,62,108,.25);}
+.big-txt.draw{color:var(--b);text-shadow:0 0 40px var(--b),0 0 80px rgba(62,207,255,.4);background:rgba(0,0,0,.35);border:1px solid rgba(62,207,255,.25);}
+
+/* ══════════════════════════════════════════
+   EFFECT CANVASES
+══════════════════════════════════════════ */
+#rain-c,#fw-c{
+  position:fixed;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:200;
+  opacity:0;transition:opacity .5s;
+}
+#rain-c.on,#fw-c.on{opacity:1;}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media(max-width:560px){
+  .scores{gap:7px;} .scard{padding:14px 15px;} .scard-num{font-size:2.4rem;}
+  .cbtn{width:96px;height:108px;border-radius:18px;} .cbtn-emo{font-size:2.4rem;}
+  .emo-stage{width:106px;height:106px;} .emo-main{font-size:3.2rem;}
+  .astage{grid-template-columns:1fr 70px 1fr;}
+  header{padding:11px 16px;} .logo{font-size:1.2rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- ░░ BACKGROUND ░░ -->
+<div class="bg">
+  <div class="bg-mesh"></div>
+  <div class="bg-dots"></div>
+  <div class="bg-stripes"></div>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+  <div class="blob blob4"></div>
+  <div class="bg-noise"></div>
+  <div class="bg-vignette"></div>
+</div>
+
+<!-- ░░ EFFECT CANVASES ░░ -->
+<canvas id="rain-c"></canvas>
+<canvas id="fw-c"></canvas>
+
+<!-- ░░ BIG RESULT ░░ -->
+<div id="big-ov"><div class="big-txt" id="big-txt"></div></div>
+
+<!-- ░░ BOT THINKING OVERLAY ░░ -->
+<div id="think-overlay">
+  <div class="think-title">Bot is thinking...</div>
+  <div class="think-row">
+    <span class="think-emoji" id="te0">✊</span>
+    <span class="think-emoji" id="te1">✋</span>
+    <span class="think-emoji" id="te2">✌️</span>
+  </div>
+  <div class="think-bar-wrap">
+    <div class="think-bar" id="think-bar"></div>
+  </div>
+</div>
+
+<!-- ░░ WRAPPER ░░ -->
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="glass">
+    <div class="logo-wrap">
+      <div class="logo">CLASH</div>
+      <div class="logo-emojis">✊✋✌️</div>
+    </div>
+    <div class="hbtns">
+      <button class="ibtn" id="themeBtn" title="Toggle theme">🌙</button>
+      <button class="ibtn" id="restartH" title="Restart" style="font-size:1.2rem">↺</button>
+    </div>
+  </header>
+
+  <!-- SCORES -->
+  <div class="scores">
+    <div class="scard sp glass">
+      <div class="scard-label">Player</div>
+      <div class="scard-name">YOU</div>
+      <div class="scard-num" id="pv">0</div>
+      <div class="scard-sub" id="ps">0 wins</div>
+    </div>
+    <div class="vs-mid">
+      <span>VS</span>
+      <span class="rnum" id="rnum">R·0</span>
+    </div>
+    <div class="scard sb glass">
+      <div class="scard-label">Computer</div>
+      <div class="scard-name">BOT</div>
+      <div class="scard-num" id="bv">0</div>
+      <div class="scard-sub" id="bs">0 wins</div>
+    </div>
+  </div>
+
+  <!-- ARENA -->
+  <div class="arena glass">
+
+    <div class="astage">
+      <!-- Player side -->
+      <div class="aside">
+        <div class="aside-lbl">You</div>
+        <div class="emo-stage">
+          <div class="emo-ring" id="pring"></div>
+          <span class="emo-main" id="pemo">✊</span>
+        </div>
+      </div>
+
+      <!-- Center -->
+      <div class="acenter">
+        <div class="avs-txt">VS</div>
+      </div>
+
+      <!-- Bot side -->
+      <div class="aside">
+        <div class="aside-lbl">Bot</div>
+        <div class="emo-stage">
+          <div class="emo-ring" id="bring"></div>
+          <span class="emo-main" id="bemo">✊</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rstrip" id="rstrip"></div>
+  </div>
+
+  <!-- CHOICES -->
+  <div class="choices">
+    <div class="choices-hint">— Pick your move —</div>
+    <div class="crow">
+      <button class="cbtn rock" data-c="rock">
+        <span class="cbtn-emo">✊</span>
+        <span class="cbtn-txt">Rock</span>
+      </button>
+      <button class="cbtn paper" data-c="paper">
+        <span class="cbtn-emo">✋</span>
+        <span class="cbtn-txt">Paper</span>
+      </button>
+      <button class="cbtn scissors" data-c="scissors">
+        <span class="cbtn-emo">✌️</span>
+        <span class="cbtn-txt">Scissors</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- RESTART -->
+  <button class="rbtn glass" id="restartBtn">↺ &nbsp;New Game</button>
+
+  <!-- HISTORY -->
+  <div class="hist glass">
+    <div class="hist-title">Round History</div>
+    <div class="hlist" id="hl">
+      <span style="color:var(--muted);font-size:.76rem">No rounds yet...</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ════════════════════════════════
+   EMOJI PARTICLE BACKGROUND
+════════════════════════════════ */
+(function spawnBgEmoji(){
+  const EMOJIS=['✊','✋','✌️','🎲','⚡','🏆','💥','✨','🎯','🔥'];
+  const bg=document.querySelector('.bg');
+  for(let i=0;i<18;i++){
+    const el=document.createElement('div');
+    el.className='bg-emoji';
+    el.textContent=EMOJIS[i%EMOJIS.length];
+    el.style.cssText=`
+      left:${Math.random()*100}%;
+      animation-duration:${16+Math.random()*24}s;
+      animation-delay:-${Math.random()*30}s;
+      font-size:${.8+Math.random()*1.4}rem;
+      opacity:${.04+Math.random()*.06};
+    `;
+    bg.appendChild(el);
+  }
+})();
+
+/* ════════════════════════════════
+   CANVAS RESIZE
+════════════════════════════════ */
+const rainC=document.getElementById('rain-c');
+const fwC=document.getElementById('fw-c');
+const rCtx=rainC.getContext('2d');
+const fCtx=fwC.getContext('2d');
+function rsz(){
+  const W=innerWidth,H=innerHeight;
+  [rainC,fwC].forEach(c=>{c.width=W;c.height=H;});
+}
+rsz();addEventListener('resize',rsz);
+
+/* ════════════════════════════════
+   RAIN
+════════════════════════════════ */
+let rainDrops=[],rainRAF=null;
+function startRain(){
+  stopRain();rainDrops=[];
+  const W=rainC.width,H=rainC.height;
+  for(let i=0;i<220;i++) rainDrops.push({
+    x:Math.random()*W,
+    y:Math.random()*H-H,
+    len:22+Math.random()*60,
+    spd:8+Math.random()*14,
+    op:.3+Math.random()*.6,
+    w:.5+Math.random()*1.8
+  });
+  rainC.classList.add('on');
+  function loop(){
+    rCtx.clearRect(0,0,W,H);
+    rainDrops.forEach(d=>{
+      d.y+=d.spd;
+      if(d.y>H+d.len){d.y=-d.len-20;d.x=Math.random()*W;}
+      rCtx.beginPath();
+      rCtx.moveTo(d.x,d.y);
+      rCtx.lineTo(d.x-3,d.y+d.len);
+      const g=rCtx.createLinearGradient(d.x,d.y,d.x-3,d.y+d.len);
+      g.addColorStop(0,'rgba(50,100,255,0)');
+      g.addColorStop(.45,`rgba(90,160,255,${d.op})`);
+      g.addColorStop(1,'rgba(140,210,255,0)');
+      rCtx.strokeStyle=g;rCtx.lineWidth=d.w;rCtx.stroke();
+    });
+    rainRAF=requestAnimationFrame(loop);
+  }
+  loop();
+}
+function stopRain(){
+  if(rainRAF){cancelAnimationFrame(rainRAF);rainRAF=null;}
+  rCtx.clearRect(0,0,rainC.width,rainC.height);
+  rainC.classList.remove('on');
+}
+
+/* ════════════════════════════════
+   FIREWORKS
+════════════════════════════════ */
+const FWCOLS=['#ffd700','#ff006e','#00e5ff','#2bff9e','#ff8c00','#ffffff','#ffaaff','#aaff00'];
+function h2r(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+let fwParts=[],fwRAF=null;
+function startFireworks(){
+  stopFireworks();fwParts=[];fwC.classList.add('on');
+  const W=fwC.width,H=fwC.height;
+  let lastB=0;
+  function burst(){
+    const ox=W*.15+Math.random()*.7*W;
+    const oy=H*.06+Math.random()*.4*H;
+    const n=70+Math.floor(Math.random()*50);
+    for(let i=0;i<n;i++){
+      const a=Math.random()*Math.PI*2,sp=1.5+Math.random()*8;
+      fwParts.push({x:ox,y:oy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-.4,
+        col:FWCOLS[Math.floor(Math.random()*FWCOLS.length)],
+        life:1,dec:.013+Math.random()*.012,sz:1.8+Math.random()*3.2,tr:[],grav:false});
+    }
+    // gold shower
+    for(let i=0;i<40;i++) fwParts.push({
+      x:ox,y:oy,vx:(Math.random()-.5)*4,vy:-(1.5+Math.random()*6),
+      col:'#ffd700',life:1,dec:.017,sz:1.5,tr:[],grav:true
+    });
+  }
+  function loop(t){
+    fCtx.clearRect(0,0,W,H);
+    if(t-lastB>520){lastB=t;burst();}
+    fwParts=fwParts.filter(p=>p.life>.02);
+    fwParts.forEach(p=>{
+      p.tr.push({x:p.x,y:p.y});
+      if(p.tr.length>7)p.tr.shift();
+      for(let i=1;i<p.tr.length;i++){
+        const[r,g,b]=h2r(p.col);
+        fCtx.beginPath();
+        fCtx.moveTo(p.tr[i-1].x,p.tr[i-1].y);
+        fCtx.lineTo(p.tr[i].x,p.tr[i].y);
+        fCtx.strokeStyle=`rgba(${r},${g},${b},${p.life*(i/p.tr.length)*.35})`;
+        fCtx.lineWidth=p.sz*.5;fCtx.stroke();
+      }
+      const[r,g,b]=h2r(p.col);
+      fCtx.beginPath();
+      fCtx.arc(p.x,p.y,p.sz*(p.life*.4+.6),0,Math.PI*2);
+      fCtx.fillStyle=`rgba(${r},${g},${b},${p.life})`;
+      fCtx.fill();
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.grav)p.vy+=.14;
+      p.vx*=.96;p.vy*=.96;
+      p.life-=p.dec;
+    });
+    fwRAF=requestAnimationFrame(loop);
+  }
+  fwRAF=requestAnimationFrame(loop);
+}
+function stopFireworks(){
+  if(fwRAF){cancelAnimationFrame(fwRAF);fwRAF=null;}
+  fCtx.clearRect(0,0,fwC.width,fwC.height);
+  fwC.classList.remove('on');
+}
+
+/* ════════════════════════════════
+   BIG OVERLAY
+════════════════════════════════ */
+const bigOv=document.getElementById('big-ov');
+const bigTx=document.getElementById('big-txt');
+function showBig(type){
+  bigTx.className='big-txt '+type;
+  bigTx.innerHTML={
+    win:'🏆 YOU WIN! 🏆',
+    lose:'💀 BOT WINS 💀',
+    draw:'🤝 DRAW 🤝'
+  }[type];
+  bigOv.classList.add('show');
+  setTimeout(()=>bigOv.classList.remove('show'),2500);
+}
+
+/* ════════════════════════════════
+   GAME STATE
+════════════════════════════════ */
+const G={p:0,b:0,d:0,r:0,going:false,theme:'dark'};
+const CH=['rock','paper','scissors'];
+const EMO={rock:'✊',paper:'✋',scissors:'✌️'};
+const BEATS={rock:'scissors',paper:'rock',scissors:'paper'};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* DOM */
+const pEmo=document.getElementById('pemo');
+const bEmo=document.getElementById('bemo');
+const pRing=document.getElementById('pring');
+const bRing=document.getElementById('bring');
+const rstrip=document.getElementById('rstrip');
+const pvEl=document.getElementById('pv');
+const bvEl=document.getElementById('bv');
+const psEl=document.getElementById('ps');
+const bsEl=document.getElementById('bs');
+const rnumEl=document.getElementById('rnum');
+const hlEl=document.getElementById('hl');
+
+function dis(v){document.querySelectorAll('.cbtn').forEach(b=>b.disabled=v);}
+function setRing(el,cls){el.className='emo-ring'+(cls?' '+cls:'');}
+function flashNum(el,v){
+  el.textContent=v;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+  el.addEventListener('animationend',()=>el.classList.remove('pop'),{once:true});
+}
+function gameResult(p,b){return p===b?'draw':BEATS[p]===b?'win':'lose';}
+
+/* ════════════════════════════════
+   BOT THINKING OVERLAY
+   Three emojis side-by-side, each pulses BIG in sequence
+════════════════════════════════ */
+const thinkOv   = document.getElementById('think-overlay');
+const thinkBar  = document.getElementById('think-bar');
+const thinkEmojis = [
+  document.getElementById('te0'),
+  document.getElementById('te1'),
+  document.getElementById('te2')
+];
+
+let thinkInterval=null;
+let barRAF=null;
+
+function startBotThink(){
+  // show overlay
+  thinkOv.classList.add('visible');
+
+  // reset emojis
+  thinkEmojis.forEach(e=>e.classList.remove('active'));
+
+  // reset bar
+  thinkBar.style.width='0%';
+  thinkBar.style.transition='none';
+
+  // animate active emoji cycling — 0→1→2→0→1→2...
+  let idx=0;
+  thinkEmojis[0].classList.add('active');
+
+  thinkInterval=setInterval(()=>{
+    thinkEmojis[idx].classList.remove('active');
+    idx=(idx+1)%3;
+    thinkEmojis[idx].classList.add('active');
+  },400);
+
+  // progress bar fills over 1800ms
+  const DURATION=1800;
+  const start=performance.now();
+  function animBar(now){
+    const pct=Math.min(100, (now-start)/DURATION*100);
+    thinkBar.style.width=pct+'%';
+    if(pct<100) barRAF=requestAnimationFrame(animBar);
+  }
+  barRAF=requestAnimationFrame(animBar);
+}
+
+function stopBotThink(){
+  // hide overlay
+  thinkOv.classList.remove('visible');
+  clearInterval(thinkInterval); thinkInterval=null;
+  if(barRAF){cancelAnimationFrame(barRAF);barRAF=null;}
+  thinkEmojis.forEach(e=>e.classList.remove('active'));
+}
+
+/* ════════════════════════════════
+   MAIN ROUND
+════════════════════════════════ */
+async function playRound(pc){
+  if(G.going)return;
+  G.going=true;dis(true);
+
+  // reset UI
+  rstrip.className='rstrip';rstrip.textContent='';
+  setRing(pRing,'');setRing(bRing,'');
+  stopRain();stopFireworks();
+  bigOv.classList.remove('show');
+
+  // flash chosen button
+  const btn=document.querySelector(`.cbtn[data-c="${pc}"]`);
+  btn.classList.add('picked');
+  btn.addEventListener('animationend',()=>btn.classList.remove('picked'),{once:true});
+
+  // player shake
+  pEmo.textContent=EMO[pc];
+  pEmo.className='emo-main shake';
+  bEmo.className='emo-main';
+  bEmo.textContent='✊';
+
+  // bot thinks — emoji cycle for ~1.8s
+  startBotThink();
+  await sleep(1800);
+  stopBotThink();
+
+  // stop player shake
+  pEmo.className='emo-main';
+
+  // pick bot choice
+  const bc=CH[Math.floor(Math.random()*3)];
+
+  // reveal both
+  await sleep(60);
+  pEmo.textContent=EMO[pc];
+  pEmo.className='emo-main reveal';
+
+  await sleep(140);
+  bEmo.textContent=EMO[bc];
+  bEmo.className='emo-main reveal';
+
+  await sleep(700);
+
+  const res=gameResult(pc,bc);
+  G.r++;rnumEl.textContent=`R·${G.r}`;
+
+  const ICONS=EMO;
+
+  if(res==='win'){
+    G.p++;flashNum(pvEl,G.p);psEl.textContent=`${G.p} wins`;
+    setRing(pRing,'glow-b');
+    document.querySelector('.scard.sp').classList.add('winning');
+    rstrip.textContent=`YOU WIN — ${ICONS[pc]} beats ${ICONS[bc]}`;
+    rstrip.className='rstrip win show';
+    showBig('win');
+    startFireworks();setTimeout(stopFireworks,3600);
+  } else if(res==='lose'){
+    G.b++;flashNum(bvEl,G.b);bsEl.textContent=`${G.b} wins`;
+    setRing(bRing,'glow-a');
+    document.querySelector('.scard.sb').classList.add('winning');
+    rstrip.textContent=`BOT WINS — ${ICONS[bc]} beats ${ICONS[pc]}`;
+    rstrip.className='rstrip lose show';
+    showBig('lose');
+    startRain();setTimeout(stopRain,3600);
+  } else {
+    G.d++;
+    setRing(pRing,'glow-c');setRing(bRing,'glow-c');
+    rstrip.textContent=`DRAW — Both chose ${ICONS[pc]}`;
+    rstrip.className='rstrip draw show';
+    showBig('draw');
+  }
+
+  // history pill
+  if(hlEl.querySelector('span'))hlEl.innerHTML='';
+  const pill=document.createElement('div');
+  pill.className='hpill '+res;
+  const rmap={win:'W',lose:'L',draw:'D'};
+  pill.textContent=`R${G.r}: ${ICONS[pc]}vs${ICONS[bc]} ${rmap[res]}`;
+  pill.title=`Round ${G.r}: You played ${pc}, Bot played ${bc} — ${res}`;
+  hlEl.appendChild(pill);
+
+  await sleep(500);
+  G.going=false;dis(false);
+}
+
+/* ════════════════════════════════
+   RESTART
+════════════════════════════════ */
+function restart(){
+  stopBotThink();stopRain();stopFireworks();
+  bigOv.classList.remove('show');
+  Object.assign(G,{p:0,b:0,d:0,r:0,going:false});
+  pvEl.textContent='0';bvEl.textContent='0';
+  psEl.textContent='0 wins';bsEl.textContent='0 wins';
+  rnumEl.textContent='R·0';
+  rstrip.className='rstrip';rstrip.textContent='';
+  setRing(pRing,'');setRing(bRing,'');
+  pEmo.className='emo-main';pEmo.textContent='✊';
+  bEmo.className='emo-main';bEmo.textContent='✊';
+  document.querySelector('.scard.sp').classList.remove('winning');
+  document.querySelector('.scard.sb').classList.remove('winning');
+  hlEl.innerHTML='<span style="color:var(--muted);font-size:.76rem">No rounds yet...</span>';
+  dis(false);
+}
+document.getElementById('restartBtn').addEventListener('click',restart);
+document.getElementById('restartH').addEventListener('click',restart);
+
+/* ════════════════════════════════
+   THEME
+════════════════════════════════ */
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  G.theme=G.theme==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',G.theme);
+  document.getElementById('themeBtn').textContent=G.theme==='dark'?'🌙':'☀️';
+});
+
+/* ════════════════════════════════
+   CHOICE CLICKS
+════════════════════════════════ */
+document.querySelectorAll('.cbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{if(!G.going)playRound(btn.dataset.c);});
+});
+
+/* ════════════════════════════════
+   KEYBOARD SHORTCUTS
+════════════════════════════════ */
+addEventListener('keydown',e=>{
+  if(G.going)return;
+  if(e.key==='1'||e.key.toLowerCase()==='r')playRound('rock');
+  if(e.key==='2'||e.key.toLowerCase()==='p')playRound('paper');
+  if(e.key==='3'||e.key.toLowerCase()==='s')playRound('scissors');
+});
+</script>
+</body>
+</html>
